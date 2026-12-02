@@ -5,8 +5,9 @@
     <!-- 모바일 화면에서도 글자와 카드가 알맞은 크기로 보이도록 설정합니다. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>민석 비서실</title>
-    <!-- static/css/style.css 파일을 연결합니다. -->
+    <!-- static/css/style.css 파일과 static/js/app.js 파일을 연결합니다. -->
     <link rel="stylesheet" th:href="@{/css/style.css}" href="/css/style.css">
+    <script th:src="@{/js/app.js}" src="/js/app.js" defer></script>
 </head>
 <body>
     <!-- 모바일 세로 화면 비율에 맞춘 전체 앱 틀입니다. -->
@@ -29,37 +30,59 @@
             </div>
         </header>
 
-        <!-- 2. 탭 영역: JavaScript 없이 HTML 라디오 버튼과 CSS만으로 탭을 전환합니다. -->
+        <!-- 2. 탭 영역: static/js/app.js가 버튼 클릭에 따라 화면을 전환합니다. -->
         <section class="tab-container" aria-label="비서실 메뉴">
-            <!-- 화면에는 보이지 않지만, 어떤 탭이 선택되었는지 기억하는 스위치들입니다. -->
-            <input type="radio" id="tab-map" name="office-tab" class="tab-radio" checked>
-            <input type="radio" id="tab-meeting" name="office-tab" class="tab-radio">
-            <input type="radio" id="tab-work" name="office-tab" class="tab-radio">
-            <input type="radio" id="tab-status" name="office-tab" class="tab-radio">
-            <input type="radio" id="tab-memo" name="office-tab" class="tab-radio">
-
             <!-- 사용자가 실제로 누르는 탭 버튼 5개 -->
-            <nav class="tab-bar" aria-label="화면 탭">
-                <label for="tab-map" class="tab-button">오피스 맵</label>
-                <label for="tab-meeting" class="tab-button">회의실</label>
-                <label for="tab-work" class="tab-button">작업실</label>
-                <label for="tab-status" class="tab-button">비서현황</label>
-                <label for="tab-memo" class="tab-button">메모</label>
+            <nav class="tab-bar" role="tablist" aria-label="화면 탭">
+                <button type="button"
+                        role="tab"
+                        class="tab-button"
+                        data-tab="map"
+                        th:classappend="${activeTab == 'map'} ? 'is-active'"
+                        th:attr="aria-selected=${activeTab == 'map'}">오피스 맵</button>
+                <button type="button"
+                        role="tab"
+                        class="tab-button"
+                        data-tab="meeting"
+                        th:classappend="${activeTab == 'meeting'} ? 'is-active'"
+                        th:attr="aria-selected=${activeTab == 'meeting'}">회의실</button>
+                <button type="button"
+                        role="tab"
+                        class="tab-button"
+                        data-tab="work"
+                        th:classappend="${activeTab == 'work'} ? 'is-active'"
+                        th:attr="aria-selected=${activeTab == 'work'}">작업실</button>
+                <button type="button"
+                        role="tab"
+                        class="tab-button"
+                        data-tab="status"
+                        th:classappend="${activeTab == 'status'} ? 'is-active'"
+                        th:attr="aria-selected=${activeTab == 'status'}">비서현황</button>
+                <button type="button"
+                        role="tab"
+                        class="tab-button"
+                        data-tab="memo"
+                        th:classappend="${activeTab == 'memo'} ? 'is-active'"
+                        th:attr="aria-selected=${activeTab == 'memo'}">메모</button>
             </nav>
 
             <!-- 3-A. [오피스 맵] 탭이 선택되었을 때 보이는 내용 -->
-            <div class="tab-panel panel-map">
-                <!-- 안내 카드 -->
+            <div class="tab-panel panel-map"
+                 data-panel="map"
+                 th:classappend="${activeTab == 'map'} ? 'is-active'">
+                <!-- 안내 카드: 서버에서 계산한 대기 중 비서 숫자를 표시합니다. -->
                 <div class="notice-card">
                     <span class="notice-icon" aria-hidden="true">✨</span>
-                    <p class="notice-text">대표님, 3명의 비서가 대기 중이에요</p>
+                    <p class="notice-text" th:text="|대표님, ${standbyCount}명의 비서가 대기 중이에요|">
+                        대표님, 1명의 비서가 대기 중이에요
+                    </p>
                 </div>
 
                 <!-- 위에서 내려다본 사무실(오피스 맵) 카드 -->
                 <section class="map-card" aria-label="민석 비서실 오피스 맵">
                     <div class="map-card-header">
                         <span class="map-card-title">FLOOR 1 · 비서실 평면도</span>
-                        <span class="map-card-count">총 4명 출근</span>
+                        <span class="map-card-count" th:text="|총 ${totalMemberCount}명 출근|">총 4명 출근</span>
                     </div>
 
                     <!-- 사무실 외벽과 바닥 -->
@@ -75,34 +98,24 @@
                             </div>
                         </div>
 
-                        <!-- 방 2: 피클 자리 -->
-                        <div class="room room-pickle">
-                            <span class="room-label">피클 자리</span>
+                        <!-- 방 2~4: 서버(SecretaryService)에서 받은 비서 목록으로 자리를 자동으로 그립니다. -->
+                        <div class="room room-secretary-seat"
+                             th:each="secretary, iterStat : ${secretaries}">
+                            <span class="room-label" th:text="|${secretary.name} 자리|">피클 자리</span>
                             <div class="furniture-desk" aria-hidden="true"></div>
-                            <div class="character-spot">
-                                <span class="character-emoji delay-2" aria-hidden="true">🐰</span>
-                                <span class="name-tag">피클</span>
-                            </div>
-                        </div>
-
-                        <!-- 방 3: 어사이드 자리 -->
-                        <div class="room room-aside">
-                            <span class="room-label">어사이드 자리</span>
-                            <div class="furniture-desk" aria-hidden="true"></div>
-                            <div class="character-spot">
-                                <span class="character-emoji delay-3" aria-hidden="true">🐻</span>
-                                <span class="name-tag">어사이드</span>
-                            </div>
-                        </div>
-
-                        <!-- 방 4: 비서 자리 -->
-                        <div class="room room-secretary">
-                            <span class="room-label">비서 자리</span>
-                            <div class="furniture-desk" aria-hidden="true"></div>
-                            <div class="character-spot">
-                                <span class="character-emoji delay-4" aria-hidden="true">🐱</span>
-                                <span class="name-tag">비서</span>
-                            </div>
+                            <button type="button"
+                                    class="character-spot character-button"
+                                    th:data-secretary-id="${secretary.id}"
+                                    th:attr="aria-label=|${secretary.name} 비서현황 카드로 이동|">
+                                <span th:class="|character-emoji delay-${iterStat.index + 2}|"
+                                      th:text="${secretary.emoji}"
+                                      aria-hidden="true">🐰</span>
+                                <span class="name-tag">
+                                    <span th:class="|mini-status-dot status-dot-${secretary.status.cssKey}|"
+                                          aria-hidden="true"></span>
+                                    <span th:text="${secretary.name}">피클</span>
+                                </span>
+                            </button>
                         </div>
 
                         <!-- 방 5: 대회의실 -->
@@ -133,11 +146,15 @@
                             </div>
                         </div>
                     </div>
+
+                    <p class="map-hint">비서 캐릭터를 누르면 비서현황 카드로 바로 이동해요</p>
                 </section>
             </div>
 
-            <!-- 3-B. 나머지 4개 탭을 눌렀을 때 보이는 "준비 중" 카드들 -->
-            <div class="tab-panel panel-meeting">
+            <!-- 3-B. [회의실] 준비 중 카드 -->
+            <div class="tab-panel panel-meeting"
+                 data-panel="meeting"
+                 th:classappend="${activeTab == 'meeting'} ? 'is-active'">
                 <div class="coming-soon-card">
                     <span class="coming-soon-emoji" aria-hidden="true">🪑</span>
                     <h2 class="coming-soon-title">회의실 · 준비 중</h2>
@@ -145,7 +162,10 @@
                 </div>
             </div>
 
-            <div class="tab-panel panel-work">
+            <!-- 3-C. [작업실] 준비 중 카드 -->
+            <div class="tab-panel panel-work"
+                 data-panel="work"
+                 th:classappend="${activeTab == 'work'} ? 'is-active'">
                 <div class="coming-soon-card">
                     <span class="coming-soon-emoji" aria-hidden="true">💻</span>
                     <h2 class="coming-soon-title">작업실 · 준비 중</h2>
@@ -153,15 +173,68 @@
                 </div>
             </div>
 
-            <div class="tab-panel panel-status">
-                <div class="coming-soon-card">
-                    <span class="coming-soon-emoji" aria-hidden="true">📋</span>
-                    <h2 class="coming-soon-title">비서현황 · 준비 중</h2>
-                    <p class="coming-soon-desc">피클, 어사이드, 비서의 상태를 확인하는 곳이에요.<br>다음 단계에서 곧 열어드릴게요!</p>
+            <!-- 3-D. [비서현황] 서버에서 관리하는 비서 카드 목록 -->
+            <div class="tab-panel panel-status"
+                 data-panel="status"
+                 th:classappend="${activeTab == 'status'} ? 'is-active'">
+                <div class="status-section-header">
+                    <h2 class="status-section-title">비서실 멤버 현황</h2>
+                    <span class="status-section-count" th:text="|총 ${#lists.size(secretaries)}명|">총 3명</span>
+                </div>
+
+                <div class="secretary-list">
+                    <article class="secretary-card"
+                             th:each="secretary : ${secretaries}"
+                             th:id="|secretary-${secretary.id}|">
+                        <!-- 카드 상단: 이모지, 이름, 역할, 현재 상태 배지 -->
+                        <div class="secretary-card-top">
+                            <div class="secretary-identity">
+                                <div class="secretary-avatar" th:text="${secretary.emoji}" aria-hidden="true">🐰</div>
+                                <div class="secretary-meta">
+                                    <h3 class="secretary-name" th:text="${secretary.name}">피클</h3>
+                                    <p class="secretary-role" th:text="${secretary.role}">폰 담당 · 일정·연락처</p>
+                                </div>
+                            </div>
+
+                            <span th:class="|secretary-status-badge status-${secretary.status.cssKey}|">
+                                <span th:class="|mini-status-dot status-dot-${secretary.status.cssKey}|"
+                                      aria-hidden="true"></span>
+                                <span th:text="${secretary.status.label}">가동 중</span>
+                            </span>
+                        </div>
+
+                        <!-- 카드 중단: 최근 보고 한 줄 -->
+                        <div class="secretary-report">
+                            <span class="report-label">최근 보고</span>
+                            <p class="report-text" th:text="${secretary.latestReport}">
+                                오늘 오후 일정 알림과 연락처 정리를 진행하고 있어요.
+                            </p>
+                        </div>
+
+                        <!-- 카드 하단: 상태 바꾸기 버튼 (POST 요청으로 서버에 저장) -->
+                        <form class="status-form"
+                              th:action="@{/secretaries/{id}/status(id=${secretary.id})}"
+                              method="post">
+                            <span class="status-form-label">상태 바꾸기</span>
+                            <div class="status-button-group">
+                                <button type="submit"
+                                        name="status"
+                                        class="status-action-btn"
+                                        th:each="option : ${statuses}"
+                                        th:value="${option.name()}"
+                                        th:text="${option.label}"
+                                        th:classappend="${secretary.status == option} ? 'is-current'"
+                                        th:disabled="${secretary.status == option}">가동 중</button>
+                            </div>
+                        </form>
+                    </article>
                 </div>
             </div>
 
-            <div class="tab-panel panel-memo">
+            <!-- 3-E. [메모] 준비 중 카드 -->
+            <div class="tab-panel panel-memo"
+                 data-panel="memo"
+                 th:classappend="${activeTab == 'memo'} ? 'is-active'">
                 <div class="coming-soon-card">
                     <span class="coming-soon-emoji" aria-hidden="true">📝</span>
                     <h2 class="coming-soon-title">메모 · 준비 중</h2>

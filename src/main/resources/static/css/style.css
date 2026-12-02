@@ -12,9 +12,15 @@
     --brown-soft: #9b7e63;     /* 부드러운 브라운 (부제목, 방 이름) */
     --border-warm: #e4d4be;    /* 카드 테두리 색 */
     --wall-color: #6b4e37;     /* 사무실 벽 색 */
-    --green-bg: #e7f6ea;       /* 가동 중 배지 배경 */
+    --green-bg: #e7f6ea;       /* 가동 중 배지 배경 (초록) */
     --green-dot: #2eb85c;      /* 가동 중 초록 점 */
     --green-text: #227a40;     /* 가동 중 글자 색 */
+    --yellow-bg: #fff4d2;      /* 대기 중 배지 배경 (노랑) */
+    --yellow-dot: #e0a100;     /* 대기 중 노랑 점 */
+    --yellow-text: #8c6000;    /* 대기 중 글자 색 */
+    --gray-bg: #ebe6e0;        /* 휴식 중 배지 배경 (회색) */
+    --gray-dot: #9a9187;       /* 휴식 중 회색 점 */
+    --gray-text: #655d55;      /* 휴식 중 글자 색 */
 }
 
 /* 모든 요소의 여백 계산을 깔끔하게 맞춥니다. */
@@ -106,19 +112,12 @@ body {
 }
 
 /* ==========================================================================
-   2. 탭 버튼 5개 (라디오 버튼으로 순수 CSS 탭 전환 구현)
+   2. 탭 버튼 5개 (static/js/app.js에서 is-active 클래스를 바꿔 탭을 전환합니다)
    ========================================================================== */
 .tab-container {
     display: flex;
     flex-direction: column;
     gap: 14px;
-}
-
-/* 실제 라디오 동그라미는 화면에서 숨깁니다. */
-.tab-radio {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
 }
 
 .tab-bar {
@@ -132,6 +131,9 @@ body {
 }
 
 .tab-button {
+    border: none;
+    background: transparent;
+    font-family: inherit;
     text-align: center;
     padding: 9px 2px;
     border-radius: 12px;
@@ -148,11 +150,7 @@ body {
 }
 
 /* 선택된 탭 버튼 강조 스타일 */
-#tab-map:checked ~ .tab-bar label[for="tab-map"],
-#tab-meeting:checked ~ .tab-bar label[for="tab-meeting"],
-#tab-work:checked ~ .tab-bar label[for="tab-work"],
-#tab-status:checked ~ .tab-bar label[for="tab-status"],
-#tab-memo:checked ~ .tab-bar label[for="tab-memo"] {
+.tab-button.is-active {
     background-color: var(--brown-main);
     color: #ffffff;
     box-shadow: 0 3px 8px rgba(122, 88, 59, 0.25);
@@ -165,11 +163,7 @@ body {
     gap: 14px;
 }
 
-#tab-map:checked ~ .panel-map,
-#tab-meeting:checked ~ .panel-meeting,
-#tab-work:checked ~ .panel-work,
-#tab-status:checked ~ .panel-status,
-#tab-memo:checked ~ .panel-memo {
+.tab-panel.is-active {
     display: flex;
 }
 
@@ -284,9 +278,7 @@ body {
     background-color: #f3e0c7;
 }
 
-.room-pickle,
-.room-aside,
-.room-secretary {
+.room-secretary-seat {
     grid-column: span 2; /* 가운데 줄을 3등분 */
     min-height: 132px;
     background-color: #f7ecdc;
@@ -345,6 +337,27 @@ body {
     margin-top: 4px;
 }
 
+/* 오피스 맵에서 클릭 가능한 비서 캐릭터 버튼 */
+.character-button {
+    border: none;
+    background: transparent;
+    padding: 4px 6px;
+    border-radius: 14px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.character-button:hover {
+    transform: translateY(-2px);
+    background-color: rgba(255, 250, 243, 0.55);
+}
+
+.character-button:focus-visible {
+    outline: 2px solid var(--brown-main);
+    outline-offset: 2px;
+}
+
 /* 위아래로 살짝 움직이는 캐릭터 애니메이션 */
 .character-emoji {
     font-size: 28px;
@@ -362,6 +375,9 @@ body {
 
 /* 하얀 둥근 이름표 */
 .name-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     background-color: #ffffff;
     color: var(--brown-dark);
     font-size: 11px;
@@ -377,6 +393,14 @@ body {
     border-color: #d3a775;
     padding: 4px 12px;
     font-size: 12px;
+}
+
+.map-hint {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--brown-soft);
 }
 
 /* 대회의실 가구 (회의 테이블 + 위아래 의자) */
@@ -455,7 +479,219 @@ body {
 }
 
 /* ==========================================================================
-   5. 나머지 탭 "준비 중" 카드
+   5. 비서현황 탭 카드 & 상태 배지 & 상태 바꾸기 버튼
+   ========================================================================== */
+.status-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 4px;
+}
+
+.status-section-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--brown-dark);
+}
+
+.status-section-count {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--brown-soft);
+    background-color: var(--bg-sub);
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+
+.secretary-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.secretary-card {
+    background-color: var(--bg-card);
+    border: 1.5px solid var(--border-warm);
+    border-radius: 22px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 6px 16px rgba(74, 53, 37, 0.06);
+}
+
+/* 오피스 맵에서 캐릭터를 눌러 이동했을 때 카드를 잠시 강조합니다. */
+.secretary-card.is-highlighted {
+    animation: highlight-card 1.4s ease;
+}
+
+.secretary-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.secretary-identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.secretary-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 16px;
+    background-color: var(--bg-sub);
+    border: 1.5px solid var(--border-warm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.secretary-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.secretary-name {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--brown-dark);
+}
+
+.secretary-role {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--brown-soft);
+    line-height: 1.35;
+}
+
+/* 상태 배지 (가동 중: 초록 / 대기 중: 노랑 / 휴식 중: 회색) */
+.secretary-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.status-working {
+    background-color: var(--green-bg);
+    color: var(--green-text);
+}
+
+.status-standby {
+    background-color: var(--yellow-bg);
+    color: var(--yellow-text);
+}
+
+.status-resting {
+    background-color: var(--gray-bg);
+    color: var(--gray-text);
+}
+
+.mini-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.status-dot-working {
+    background-color: var(--green-dot);
+}
+
+.status-dot-standby {
+    background-color: var(--yellow-dot);
+}
+
+.status-dot-resting {
+    background-color: var(--gray-dot);
+}
+
+/* 최근 보고 한 줄 영역 */
+.secretary-report {
+    background-color: #f7efe3;
+    border: 1px solid #eadbc8;
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.report-label {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--brown-soft);
+    letter-spacing: 0.02em;
+}
+
+.report-text {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--brown-dark);
+}
+
+/* 상태 바꾸기 버튼 영역 */
+.status-form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.status-form-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--brown-soft);
+}
+
+.status-button-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+.status-action-btn {
+    border: 1.5px solid var(--border-warm);
+    background-color: #ffffff;
+    color: var(--brown-main);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 6px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.status-action-btn:hover:not(:disabled) {
+    background-color: var(--bg-sub);
+    border-color: var(--brown-soft);
+    color: var(--brown-dark);
+}
+
+.status-action-btn.is-current,
+.status-action-btn:disabled {
+    background-color: var(--brown-main);
+    border-color: var(--brown-main);
+    color: #ffffff;
+    cursor: default;
+}
+
+/* ==========================================================================
+   6. 나머지 탭 "준비 중" 카드
    ========================================================================== */
 .coming-soon-card {
     background-color: var(--bg-card);
@@ -488,7 +724,7 @@ body {
 }
 
 /* ==========================================================================
-   6. 애니메이션 정의
+   7. 애니메이션 정의
    ========================================================================== */
 
 /* 캐릭터가 살짝 위아래로 둥실둥실 움직이는 애니메이션 */
@@ -510,5 +746,17 @@ body {
     50% {
         opacity: 0.45;
         transform: scale(0.85);
+    }
+}
+
+/* 오피스 맵에서 클릭해 이동한 비서 카드를 부드럽게 강조하는 애니메이션 */
+@keyframes highlight-card {
+    0% {
+        border-color: var(--brown-main);
+        box-shadow: 0 0 0 4px rgba(122, 88, 59, 0.25);
+    }
+    100% {
+        border-color: var(--border-warm);
+        box-shadow: 0 6px 16px rgba(74, 53, 37, 0.06);
     }
 }
