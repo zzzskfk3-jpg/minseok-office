@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <!-- 모바일 화면에서도 글자와 카드가 알맞은 크기로 보이도록 설정합니다. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>민석 비서실</title>
+    <!-- static/css/style.css 파일을 연결합니다. -->
+    <link rel="stylesheet" th:href="@{/css/style.css}" href="/css/style.css">
+</head>
+<body>
+    <!-- 모바일 세로 화면 비율에 맞춘 전체 앱 틀입니다. -->
+    <main class="app-shell">
+
+        <!-- 1. 맨 위 헤더 영역: 제목, 부제목, 가동 중 배지 -->
+        <header class="office-header">
+            <div class="brand-area">
+                <div class="brand-title-row">
+                    <span class="brand-crown" aria-hidden="true">👑</span>
+                    <h1 class="brand-title">민석 비서실</h1>
+                </div>
+                <p class="brand-subtitle">민석님 전용 · 비서실 본부</p>
+            </div>
+
+            <!-- 오른쪽 상태 배지 -->
+            <div class="status-badge" aria-label="비서실 현재 상태: 가동 중">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>가동 중</span>
+            </div>
+        </header>
+
+        <!-- 2. 탭 영역: JavaScript 없이 HTML 라디오 버튼과 CSS만으로 탭을 전환합니다. -->
+        <section class="tab-container" aria-label="비서실 메뉴">
+            <!-- 화면에는 보이지 않지만, 어떤 탭이 선택되었는지 기억하는 스위치들입니다. -->
+            <input type="radio" id="tab-map" name="office-tab" class="tab-radio" checked>
+            <input type="radio" id="tab-meeting" name="office-tab" class="tab-radio">
+            <input type="radio" id="tab-work" name="office-tab" class="tab-radio">
+            <input type="radio" id="tab-status" name="office-tab" class="tab-radio">
+            <input type="radio" id="tab-memo" name="office-tab" class="tab-radio">
+
+            <!-- 사용자가 실제로 누르는 탭 버튼 5개 -->
+            <nav class="tab-bar" aria-label="화면 탭">
+                <label for="tab-map" class="tab-button">오피스 맵</label>
+                <label for="tab-meeting" class="tab-button">회의실</label>
+                <label for="tab-work" class="tab-button">작업실</label>
+                <label for="tab-status" class="tab-button">비서현황</label>
+                <label for="tab-memo" class="tab-button">메모</label>
+            </nav>
+
+            <!-- 3-A. [오피스 맵] 탭이 선택되었을 때 보이는 내용 -->
+            <div class="tab-panel panel-map">
+                <!-- 안내 카드 -->
+                <div class="notice-card">
+                    <span class="notice-icon" aria-hidden="true">✨</span>
+                    <p class="notice-text">대표님, 3명의 비서가 대기 중이에요</p>
+                </div>
+
+                <!-- 위에서 내려다본 사무실(오피스 맵) 카드 -->
+                <section class="map-card" aria-label="민석 비서실 오피스 맵">
+                    <div class="map-card-header">
+                        <span class="map-card-title">FLOOR 1 · 비서실 평면도</span>
+                        <span class="map-card-count">총 4명 출근</span>
+                    </div>
+
+                    <!-- 사무실 외벽과 바닥 -->
+                    <div class="office-floorplan">
+                        <!-- 방 1: 지휘실 (대표 민석) -->
+                        <div class="room room-ceo">
+                            <span class="room-label">지휘실</span>
+                            <div class="ceo-rug" aria-hidden="true"></div>
+                            <div class="furniture-desk furniture-desk-ceo" aria-hidden="true"></div>
+                            <div class="character-spot">
+                                <span class="character-emoji delay-1" aria-hidden="true">👑</span>
+                                <span class="name-tag name-tag-ceo">대표 민석</span>
+                            </div>
+                        </div>
+
+                        <!-- 방 2: 피클 자리 -->
+                        <div class="room room-pickle">
+                            <span class="room-label">피클 자리</span>
+                            <div class="furniture-desk" aria-hidden="true"></div>
+                            <div class="character-spot">
+                                <span class="character-emoji delay-2" aria-hidden="true">🐰</span>
+                                <span class="name-tag">피클</span>
+                            </div>
+                        </div>
+
+                        <!-- 방 3: 어사이드 자리 -->
+                        <div class="room room-aside">
+                            <span class="room-label">어사이드 자리</span>
+                            <div class="furniture-desk" aria-hidden="true"></div>
+                            <div class="character-spot">
+                                <span class="character-emoji delay-3" aria-hidden="true">🐻</span>
+                                <span class="name-tag">어사이드</span>
+                            </div>
+                        </div>
+
+                        <!-- 방 4: 비서 자리 -->
+                        <div class="room room-secretary">
+                            <span class="room-label">비서 자리</span>
+                            <div class="furniture-desk" aria-hidden="true"></div>
+                            <div class="character-spot">
+                                <span class="character-emoji delay-4" aria-hidden="true">🐱</span>
+                                <span class="name-tag">비서</span>
+                            </div>
+                        </div>
+
+                        <!-- 방 5: 대회의실 -->
+                        <div class="room room-meeting">
+                            <span class="room-label">대회의실</span>
+                            <div class="meeting-set" aria-hidden="true">
+                                <div class="meeting-chairs">
+                                    <span class="chair"></span>
+                                    <span class="chair"></span>
+                                    <span class="chair"></span>
+                                </div>
+                                <div class="meeting-table">회의 테이블</div>
+                                <div class="meeting-chairs">
+                                    <span class="chair"></span>
+                                    <span class="chair"></span>
+                                    <span class="chair"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 방 6: 라운지 -->
+                        <div class="room room-lounge">
+                            <span class="room-label">라운지</span>
+                            <div class="lounge-set" aria-hidden="true">
+                                <div class="lounge-sofa"></div>
+                                <div class="lounge-table"></div>
+                                <div class="lounge-plant">🪴</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 3-B. 나머지 4개 탭을 눌렀을 때 보이는 "준비 중" 카드들 -->
+            <div class="tab-panel panel-meeting">
+                <div class="coming-soon-card">
+                    <span class="coming-soon-emoji" aria-hidden="true">🪑</span>
+                    <h2 class="coming-soon-title">회의실 · 준비 중</h2>
+                    <p class="coming-soon-desc">비서들과 안건을 나누는 공간이에요.<br>다음 단계에서 곧 열어드릴게요!</p>
+                </div>
+            </div>
+
+            <div class="tab-panel panel-work">
+                <div class="coming-soon-card">
+                    <span class="coming-soon-emoji" aria-hidden="true">💻</span>
+                    <h2 class="coming-soon-title">작업실 · 준비 중</h2>
+                    <p class="coming-soon-desc">비서들의 진행 중인 업무를 보는 곳이에요.<br>다음 단계에서 곧 열어드릴게요!</p>
+                </div>
+            </div>
+
+            <div class="tab-panel panel-status">
+                <div class="coming-soon-card">
+                    <span class="coming-soon-emoji" aria-hidden="true">📋</span>
+                    <h2 class="coming-soon-title">비서현황 · 준비 중</h2>
+                    <p class="coming-soon-desc">피클, 어사이드, 비서의 상태를 확인하는 곳이에요.<br>다음 단계에서 곧 열어드릴게요!</p>
+                </div>
+            </div>
+
+            <div class="tab-panel panel-memo">
+                <div class="coming-soon-card">
+                    <span class="coming-soon-emoji" aria-hidden="true">📝</span>
+                    <h2 class="coming-soon-title">메모 · 준비 중</h2>
+                    <p class="coming-soon-desc">대표님의 아이디어를 기록하는 메모장이에요.<br>다음 단계에서 곧 열어드릴게요!</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</body>
+</html>

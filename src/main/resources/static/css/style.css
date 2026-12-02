@@ -1,0 +1,514 @@
+/* ==========================================================================
+   민석 비서실 스타일시트 (따뜻한 베이지 · 브라운 톤, 모바일 세로 화면 기준)
+   색상을 바꾸고 싶을 때는 아래 :root 안의 색 코드만 고치면 전체에 반영됩니다.
+   ========================================================================== */
+
+:root {
+    --bg-page: #f5ede2;        /* 전체 바깥 배경 (따뜻한 베이지) */
+    --bg-card: #fffaf3;        /* 둥근 카드 배경 (부드러운 크림색) */
+    --bg-sub: #efe3d2;         /* 연한 베이지 보조 배경 */
+    --brown-dark: #4a3525;     /* 진한 갈색 (제목, 외벽) */
+    --brown-main: #7a583b;     /* 메인 브라운 (활성 탭, 포인트) */
+    --brown-soft: #9b7e63;     /* 부드러운 브라운 (부제목, 방 이름) */
+    --border-warm: #e4d4be;    /* 카드 테두리 색 */
+    --wall-color: #6b4e37;     /* 사무실 벽 색 */
+    --green-bg: #e7f6ea;       /* 가동 중 배지 배경 */
+    --green-dot: #2eb85c;      /* 가동 중 초록 점 */
+    --green-text: #227a40;     /* 가동 중 글자 색 */
+}
+
+/* 모든 요소의 여백 계산을 깔끔하게 맞춥니다. */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background-color: var(--bg-page);
+    color: var(--brown-dark);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 18px 12px 32px;
+}
+
+/* 모바일 세로 화면 크기(최대 430px)에 맞춘 중앙 컨테이너 */
+.app-shell {
+    width: 100%;
+    max-width: 430px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* ==========================================================================
+   1. 맨 위 헤더 (왕관 + 제목 + 부제목 + 가동 중 배지)
+   ========================================================================== */
+.office-header {
+    background-color: var(--bg-card);
+    border: 1.5px solid var(--border-warm);
+    border-radius: 22px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 6px 16px rgba(74, 53, 37, 0.06);
+}
+
+.brand-title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.brand-crown {
+    font-size: 22px;
+    line-height: 1;
+}
+
+.brand-title {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--brown-dark);
+}
+
+.brand-subtitle {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--brown-soft);
+    font-weight: 500;
+}
+
+/* 오른쪽 "가동 중" 배지 */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background-color: var(--green-bg);
+    color: var(--green-text);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--green-dot);
+    animation: pulse-dot 1.8s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   2. 탭 버튼 5개 (라디오 버튼으로 순수 CSS 탭 전환 구현)
+   ========================================================================== */
+.tab-container {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* 실제 라디오 동그라미는 화면에서 숨깁니다. */
+.tab-radio {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.tab-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    background-color: var(--bg-sub);
+    padding: 6px;
+    border-radius: 18px;
+    border: 1px solid var(--border-warm);
+}
+
+.tab-button {
+    text-align: center;
+    padding: 9px 2px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--brown-soft);
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    user-select: none;
+}
+
+.tab-button:hover {
+    color: var(--brown-dark);
+}
+
+/* 선택된 탭 버튼 강조 스타일 */
+#tab-map:checked ~ .tab-bar label[for="tab-map"],
+#tab-meeting:checked ~ .tab-bar label[for="tab-meeting"],
+#tab-work:checked ~ .tab-bar label[for="tab-work"],
+#tab-status:checked ~ .tab-bar label[for="tab-status"],
+#tab-memo:checked ~ .tab-bar label[for="tab-memo"] {
+    background-color: var(--brown-main);
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(122, 88, 59, 0.25);
+}
+
+/* 기본적으로 모든 탭 화면을 숨기고, 선택된 탭 화면만 보여줍니다. */
+.tab-panel {
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+}
+
+#tab-map:checked ~ .panel-map,
+#tab-meeting:checked ~ .panel-meeting,
+#tab-work:checked ~ .panel-work,
+#tab-status:checked ~ .panel-status,
+#tab-memo:checked ~ .panel-memo {
+    display: flex;
+}
+
+/* ==========================================================================
+   3. 안내 카드 ("대표님, 3명의 비서가 대기 중이에요")
+   ========================================================================== */
+.notice-card {
+    background: linear-gradient(135deg, #fffaf2 0%, #f6e7d2 100%);
+    border: 1.5px solid var(--border-warm);
+    border-radius: 18px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 4px 12px rgba(74, 53, 37, 0.05);
+}
+
+.notice-icon {
+    font-size: 18px;
+    line-height: 1;
+}
+
+.notice-text {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--brown-dark);
+}
+
+/* ==========================================================================
+   4. 오피스 맵 (위에서 내려다본 CSS 사무실 평면도)
+   ========================================================================== */
+.map-card {
+    background-color: var(--bg-card);
+    border: 1.5px solid var(--border-warm);
+    border-radius: 24px;
+    padding: 16px;
+    box-shadow: 0 8px 20px rgba(74, 53, 37, 0.08);
+}
+
+.map-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding: 0 2px;
+}
+
+.map-card-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--brown-main);
+    letter-spacing: 0.03em;
+}
+
+.map-card-count {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--brown-soft);
+    background-color: var(--bg-sub);
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+
+/* 사무실 외벽 + 6칸 격자(Grid)로 방을 배치합니다. */
+.office-floorplan {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5px;
+    background-color: var(--wall-color); /* 방과 방 사이의 틈이 내벽처럼 보입니다 */
+    border: 5px solid var(--wall-color); /* 사무실 바깥쪽 두꺼운 외벽 */
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+/* 모든 방의 공통 바닥 디자인 (나무 마루 무늬) */
+.room {
+    position: relative;
+    padding: 10px 8px 12px;
+    min-height: 122px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #f4e6d2;
+    background-image: repeating-linear-gradient(
+        90deg,
+        rgba(155, 126, 99, 0.07) 0px,
+        rgba(155, 126, 99, 0.07) 18px,
+        transparent 18px,
+        transparent 36px
+    );
+}
+
+/* 방 이름표 (왼쪽 위 작은 태그) */
+.room-label {
+    align-self: flex-start;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--brown-main);
+    background-color: rgba(255, 250, 243, 0.85);
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid rgba(155, 126, 99, 0.25);
+    z-index: 2;
+}
+
+/* 각 방의 위치와 크기 지정 */
+.room-ceo {
+    grid-column: span 6; /* 맨 위 전체 너비 */
+    min-height: 136px;
+    background-color: #f3e0c7;
+}
+
+.room-pickle,
+.room-aside,
+.room-secretary {
+    grid-column: span 2; /* 가운데 줄을 3등분 */
+    min-height: 132px;
+    background-color: #f7ecdc;
+}
+
+.room-meeting {
+    grid-column: span 3; /* 아래 줄 왼쪽 절반 */
+    min-height: 124px;
+    background-color: #efe2cf;
+}
+
+.room-lounge {
+    grid-column: span 3; /* 아래 줄 오른쪽 절반 */
+    min-height: 124px;
+    background-color: #f2e8da;
+}
+
+/* 지휘실 바닥의 아늑한 카펫 */
+.ceo-rug {
+    position: absolute;
+    width: 68%;
+    height: 76px;
+    bottom: 12px;
+    border-radius: 14px;
+    background-color: rgba(182, 134, 92, 0.18);
+    border: 1.5px dashed rgba(122, 88, 59, 0.25);
+    z-index: 0;
+}
+
+/* CSS로 간단히 그린 위에서 본 책상 모양 */
+.furniture-desk {
+    width: 66%;
+    height: 14px;
+    background-color: #c99e72;
+    border: 1.5px solid #9c724b;
+    border-radius: 6px;
+    margin-top: 6px;
+    z-index: 1;
+    box-shadow: 0 2px 0 rgba(74, 53, 37, 0.15);
+}
+
+.furniture-desk-ceo {
+    width: 48%;
+    height: 18px;
+    background-color: #a9784e;
+    border-color: #7c5231;
+}
+
+/* 캐릭터 이모지와 하얀 둥근 이름표 묶음 */
+.character-spot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    z-index: 2;
+    margin-top: 4px;
+}
+
+/* 위아래로 살짝 움직이는 캐릭터 애니메이션 */
+.character-emoji {
+    font-size: 28px;
+    line-height: 1.1;
+    display: inline-block;
+    filter: drop-shadow(0 3px 3px rgba(74, 53, 37, 0.16));
+    animation: float-character 2.2s ease-in-out infinite;
+}
+
+/* 캐릭터마다 움직이는 타이밍을 다르게 주어 자연스럽게 만듭니다. */
+.delay-1 { animation-delay: 0s; }
+.delay-2 { animation-delay: 0.35s; }
+.delay-3 { animation-delay: 0.7s; }
+.delay-4 { animation-delay: 1.05s; }
+
+/* 하얀 둥근 이름표 */
+.name-tag {
+    background-color: #ffffff;
+    color: var(--brown-dark);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1.5px solid #e5d6c3;
+    box-shadow: 0 2px 6px rgba(74, 53, 37, 0.12);
+    white-space: nowrap;
+}
+
+.name-tag-ceo {
+    border-color: #d3a775;
+    padding: 4px 12px;
+    font-size: 12px;
+}
+
+/* 대회의실 가구 (회의 테이블 + 위아래 의자) */
+.meeting-set {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.meeting-chairs {
+    display: flex;
+    gap: 12px;
+}
+
+.chair {
+    width: 14px;
+    height: 8px;
+    background-color: #b78e67;
+    border-radius: 4px;
+}
+
+.meeting-table {
+    width: 78%;
+    height: 30px;
+    background-color: #c89f76;
+    border: 1.5px solid #9a714b;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fffaf3;
+}
+
+/* 라운지 가구 (소파 + 커피 테이블 + 화분) */
+.lounge-set {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    position: relative;
+    margin-top: 4px;
+}
+
+.lounge-sofa {
+    width: 72%;
+    height: 20px;
+    background-color: #d6a97c;
+    border: 1.5px solid #a5784d;
+    border-radius: 8px 8px 4px 4px;
+}
+
+.lounge-table {
+    width: 42%;
+    height: 14px;
+    background-color: #fffaf3;
+    border: 1.5px solid #cdb79d;
+    border-radius: 999px;
+}
+
+.lounge-plant {
+    position: absolute;
+    right: 6px;
+    bottom: 2px;
+    font-size: 18px;
+    line-height: 1;
+}
+
+/* ==========================================================================
+   5. 나머지 탭 "준비 중" 카드
+   ========================================================================== */
+.coming-soon-card {
+    background-color: var(--bg-card);
+    border: 1.5px dashed #d5bfa5;
+    border-radius: 24px;
+    padding: 46px 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 6px 16px rgba(74, 53, 37, 0.05);
+}
+
+.coming-soon-emoji {
+    font-size: 38px;
+    line-height: 1;
+}
+
+.coming-soon-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--brown-dark);
+}
+
+.coming-soon-desc {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--brown-soft);
+}
+
+/* ==========================================================================
+   6. 애니메이션 정의
+   ========================================================================== */
+
+/* 캐릭터가 살짝 위아래로 둥실둥실 움직이는 애니메이션 */
+@keyframes float-character {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-5px);
+    }
+}
+
+/* 가동 중 초록 점이 은은하게 깜빡이는 애니메이션 */
+@keyframes pulse-dot {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.45;
+        transform: scale(0.85);
+    }
+}
